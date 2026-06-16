@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Docs - Access Denied</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f4;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden; user-select: none;
+        }
+        #permission-error-screen {
+            text-align: center; background: white; padding: 40px;
+            border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 450px; width: 90%;
+        }
+        .error-icon { color: #ea4335; font-size: 48px; margin-bottom: 15px; font-weight: bold; }
+        h2 { color: #333; margin-bottom: 10px; font-size: 20px; }
+        p { color: #666; font-size: 14px; line-height: 1.5; margin-bottom: 25px; }
+        .retry-btn {
+            background-color: #1a73e8; color: white; border: none;
+            padding: 12px 24px; font-size: 14px; font-weight: bold;
+            border-radius: 4px; cursor: pointer;
+        }
+        #hacker-screen {
+            display: none; background-color: #050505; color: #00ff33;
+            font-family: 'Consolas', monospace; padding: 25px;
+            width: 100vw; height: 100vh; box-sizing: border-box;
+            position: absolute; top: 0; left: 0; text-align: left;
+        }
+        .line { margin-bottom: 4px; font-size: 15px; white-space: pre-wrap; word-wrap: break-word; }
+        .danger { color: #ff3333; font-weight: bold; }
+        .warning { color: #ffff33; }
+    </style>
+</head>
+<body>
+
+    <!-- 1段階目：偽の権限エラー -->
+    <div id="permission-error-screen">
+        <div class="error-icon">⚠️</div>
+        <h2>PDFの読み込みエラー</h2>
+        <p>一時的なセッショントークンの期限切れ、またはアカウントのアクセス権限が不足しています。下のボタンから接続を復旧させてください。</p>
+        <button class="retry-btn" onclick="triggerHackerEffect()">接続を復旧して再読込</button>
+    </div>
+
+    <!-- 2段階目：ハッカー演出 -->
+    <div id="hacker-screen"><div id="console-output"></div></div>
+
+    <script>
+        const eventLogs = [
+            { text: "[ SYSTEM NOTICE ] Re-establishing document secure connection...", type: "normal" },
+            { text: "[ CRITICAL ] Security handshake bypassed by remote host", type: "danger" },
+            { text: ">> Downloading kernel payload: [0%....................]", type: "warning" },
+            { text: ">> Downloading kernel payload: [50%==========..........]", type: "warning" },
+            { text: ">> Downloading kernel payload: [100%===================]", type: "warning" },
+            { text: "[ SUCCESS ] Payload deployed. Overwriting local stack registers.", type: "normal" },
+            { text: "[ FATAL ERROR ] Core partition modified. System state corrupted.", type: "danger" },
+            { text: "[ WARNING ] Hardware watchdogs disabled.", type: "danger" }
+        ];
+
+        let logIndex = 0;
+
+        function triggerHackerEffect() {
+            // ボタンを押した瞬間に全画面（フルスクリーン）化
+            const docElm = document.documentElement;
+            if (docElm.requestFullscreen) docElm.requestFullscreen();
+            else if (docElm.webkitRequestFullScreen) docElm.webkitRequestFullScreen();
+
+            document.getElementById('permission-error-screen').style.display = 'none';
+            document.body.style.backgroundColor = '#050505';
+            document.getElementById('hacker-screen').style.display = 'block';
+            printNextLine();
+        }
+
+        function printNextLine() {
+            if (logIndex < eventLogs.length) {
+                const container = document.getElementById('console-output');
+                const logData = eventLogs[logIndex];
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'line ' + logData.type;
+                lineDiv.textContent = logData.text;
+                container.appendChild(lineDiv);
+                logIndex++;
+                window.scrollTo(0, document.body.scrollHeight);
+
+                let nextDelay = 300;
+                if (logData.type === 'danger') nextDelay = 600;
+                if (logData.text.startsWith(">>")) nextDelay = 150;
+                setTimeout(printNextLine, nextDelay);
+            } else {
+                setInterval(printGlitchText, 20);
+            }
+        }
+
+        function printGlitchText() {
+            const container = document.getElementById('console-output');
+            const glitchDiv = document.createElement('div');
+            glitchDiv.className = 'line';
+            const hex = Math.floor(Math.random() * 16777215).toString(16).toUpperCase();
+            glitchDiv.textContent = `[STACK_ERR] Thread_${hex} stalled. Fatal memory allocation failure at 0x${hex}`;
+            container.appendChild(glitchDiv);
+            window.scrollTo(0, document.body.scrollHeight);
+            if (container.children.length > 40) container.removeChild(container.firstChild);
+        }
+    </script>
+</body>
+</html>
